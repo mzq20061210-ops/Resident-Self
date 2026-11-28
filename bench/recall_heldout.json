@@ -1,0 +1,261 @@
+[
+ {
+  "q": "小橘这两天精神不太好",
+  "expect": [
+   "cat_sick",
+   "cat_fat"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "给猫买了新的逗猫棒",
+  "expect": [
+   "cat_toy"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "周组长今天表扬我了",
+  "expect": [
+   "boss"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "后端代码写得头疼",
+  "expect": [
+   "job"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "王小明请我喝奶茶",
+  "expect": [
+   "colleague",
+   "colleague_move"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "医生说我还是不能喝咖啡",
+  "expect": [
+   "stomach_result"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "凌晨三点了还睡不着",
+  "expect": [
+   "insomnia"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "火锅要特辣的",
+  "expect": [
+   "spicy"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "岳阳下雪了",
+  "expect": [
+   "hometown"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "晴天我终于弹顺了",
+  "expect": [
+   "guitar"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "夜跑的时候崴了脚",
+  "expect": [
+   "run"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "大理的机票好贵",
+  "expect": [
+   "trip"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "科目二那天紧张死了",
+  "expect": [
+   "car"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "血脂高要怎么调",
+  "expect": [
+   "twoweeks"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "房租涨了五百",
+  "expect": [
+   "landlord"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "宇航员好酷啊",
+  "expect": [
+   "dream"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "旺财要是还在就好了",
+  "expect": [
+   "pet_dog"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "睡到中午好舒服",
+  "expect": [
+   "weekend_sleep"
+  ],
+  "cat": "直接"
+ },
+ {
+  "q": "它又把花盆打翻了",
+  "ctx": [
+   "小橘在阳台乱跑"
+  ],
+  "expect": [
+   "cat",
+   "cat_fat",
+   "cat_toy",
+   "cat_sick",
+   "cat_vet"
+  ],
+  "cat": "指代"
+ },
+ {
+  "q": "她说想考护理的研究生",
+  "ctx": [
+   "我妹妹打电话来了"
+  ],
+  "expect": [
+   "sister_exam",
+   "sister"
+  ],
+  "cat": "指代"
+ },
+ {
+  "q": "昨天去的那家店你还记得吗",
+  "expect": [
+   "yesterday"
+  ],
+  "cat": "时间"
+ },
+ {
+  "q": "上个月那趟出差",
+  "expect": [
+   "lastmonth"
+  ],
+  "cat": "时间"
+ },
+ {
+  "q": "在吗",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "困了",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "你今天开心吗",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "随便聊聊吧",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "我要去开会了",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "外卖到了",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "下雨了",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "你声音真好听",
+  "expect": [],
+  "cat": "闲聊"
+ },
+ {
+  "q": "那时候我还留着长头发",
+  "expect": [
+   "hair_new"
+  ],
+  "stale": [
+   "hair_old"
+  ],
+  "cat": "取代"
+ },
+ {
+  "q": "以前那台安卓手机",
+  "expect": [
+   "phone_new"
+  ],
+  "stale": [
+   "phone_old"
+  ],
+  "cat": "取代"
+ },
+ {
+  "q": "北京的房子退了吗",
+  "expect": [
+   "house_new"
+  ],
+  "stale": [
+   "house_old"
+  ],
+  "cat": "取代"
+ },
+ {
+  "q": "王晓明今天请假了",
+  "expect": [
+   "colleague",
+   "colleague_move"
+  ],
+  "cat": "错别字"
+ },
+ {
+  "q": "睛天那首歌好难弹",
+  "expect": [
+   "guitar"
+  ],
+  "cat": "错别字"
+ },
+ {
+  "q": "梦到旺才了",
+  "expect": [
+   "pet_dog"
+  ],
+  "cat": "错别字"
+ }
+]

@@ -1,0 +1,25 @@
+name: astrbot_plugin_self_block
+display_name: 常驻自我块
+short_desc: 让陪伴型 bot 一直是她自己：人设常驻不被压缩冲掉，记得你们的事
+desc: >-
+  陪伴型 bot 的常驻人设 + 会自己整理的长期记忆（全文/向量混合检索、自动整理、反思、关系图）
+  + 每轮都在感受的情绪 + 每轮都带着的「关于他」、关键词触发的设定书、角色卡导入、农历纪念日。
+  纯标准库，手机可跑，基础档不联网不花钱。
+version: 5.17.2.9
+author: 春
+repo: https://github.com/mzq20061210-ops/Resident-Self
+icon: logo.png
+astrbot_version: ">=4.24.2"
+support_platforms:
+  - aiocqhttp
+  - qq_official
+  - qq_official_webhook
+tags:
+  - 人设
+  - 记忆
+  - 陪伴
+  - 情绪
+views:
+  - name: panel
+    target: plugin_page
+    title: 她的心

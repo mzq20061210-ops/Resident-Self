@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>她的心</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><img src="./logo.png" alt="" width="26" height="26"><span>常驻自我块</span></div>
+    <label class="who"><span>看谁的</span><select id="owner" aria-label="看谁的"></select></label>
+    <span id="conn" class="conn" data-state="wait">连接中</span>
+  </header>
+
+  <main>
+    <section class="now" aria-live="polite">
+      <div class="now-main">
+        <p class="kicker" id="h-kicker">她现在</p>
+        <h1 id="h-emo">很平静</h1>
+        <p class="second" id="h-second"></p>
+        <canvas id="ecg" aria-label="她的心跳：越激动跳得越快，越强烈起伏越大"></canvas>
+        <p class="cause" id="h-cause"></p>
+        <div class="bars" id="bars"></div>
+        <div class="extra" id="h-extra" aria-live="polite"></div>
+      </div>
+      <aside class="why">
+        <h2 id="why-title">让她心里动了一下的</h2>
+        <ol id="causes" class="causes"></ol>
+      </aside>
+    </section>
+
+    <section class="brain" id="brain-sec" aria-labelledby="b-title">
+      <div class="bapp" id="bapp">
+        <canvas id="brain" role="img" aria-label="记忆实时脑图：十三个脑区、真实记忆光点和她用到记忆时的光"></canvas>
+        <div class="btip" id="b-tip" hidden><span id="b-tipm"></span><small id="b-tips"></small></div>
+        <header class="bhead">
+          <h2 id="b-title">记忆<span>实时脑图</span></h2>
+          <p class="bsub">每个光点是一条真实的记忆。她用到哪块记忆，哪个脑区和光点就亮起来，光沿着通路跑过去，右边列出那次用到了什么。只看现在，不回放。拖动转、滚轮缩放、右键或按住 Shift 拖动平移。</p>
+          <p class="bstats" id="b-stats">正在读取…</p>
+          <div class="bctl">
+            <span class="bpill" id="b-conn"><i></i><span id="b-conntext">连接中</span></span>
+            <span class="bpill mode" id="b-mode" hidden></span>
+          </div>
+        </header>
+        <nav class="blegend" id="b-legend" aria-label="脑区"></nav>
+        <aside class="bpanel" id="b-panel" aria-label="脑图面板">
+          <div class="btabs" role="tablist">
+            <button type="button" role="tab" data-btab="live" aria-selected="true">实时</button>
+            <button type="button" role="tab" data-btab="detail" aria-selected="false">详情</button>
+            <button type="button" role="tab" data-btab="recall" aria-selected="false">检索演示</button>
+            <button type="button" role="tab" data-btab="curve" aria-selected="false">遗忘曲线</button>
+            <button type="button" class="bfold" id="b-fold" aria-label="折叠面板" aria-expanded="true">▾</button>
+          </div>
+          <div class="bbody" id="b-tab-live" role="tabpanel">
+            <div class="blivebar"><button type="button" class="bbtn" id="b-clear">清空列表</button><span class="bcnt" id="b-livecount">0 条</span></div>
+            <ul class="bevlist" id="b-evlist"></ul>
+            <p class="bhint" id="b-empty">还没有动静。他说句话、她心里一动、想起旧事、记下新的，这里就会冒出一行，图上对应的脑区和光点会亮起来。</p>
+          </div>
+          <div class="bbody" id="b-tab-detail" role="tabpanel" hidden></div>
+          <div class="bbody" id="b-tab-recall" role="tabpanel" hidden>
+            <label for="b-q" style="margin-top:0">他说一句什么</label>
+            <input type="text" id="b-q" maxlength="120" autocomplete="off" placeholder="比如：上次说好去哪来着">
+            <button type="button" class="brun" id="b-run">看她会想起什么</button>
+            <p class="bhint">跟每轮回话时一样的检索（全文、意思相近、同一个人 / 物、门槛、去重复），<b>只是看看</b>：不加固、不记进脑图，也不算她想起过。</p>
+            <div id="b-result"></div>
+          </div>
+          <div class="bbody" id="b-tab-curve" role="tabpanel" hidden>
+            <h3 class="bh" style="margin-top:0">遗忘曲线（艾宾浩斯）</h3>
+            <p class="bdesc">每条记忆有个强度：太久没提就慢慢淡下去，越新掉得越快；本身重要的、带情绪的、被想起过的掉得慢，重要到一定程度就不会淡。被想起一次又会加深。删掉的进回收站，原文不会被淡忘删掉。</p>
+            <div id="b-curvebody"><p class="bhint">在图上点一条记忆，这里会照插件真的衰减规则，画出它接下来 60 天的样子（假设这期间没人再提起它）。</p></div>
+          </div>
+        </aside>
+        <div class="bview">
+          <button type="button" id="b-rot" aria-pressed="true">自动旋转</button>
+          <button type="button" id="b-reset">重置视角</button>
+          <button type="button" id="b-full">全屏</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="graph" aria-labelledby="g-title">
+      <div class="sec-head">
+        <h2 id="g-title">她记得的人和物</h2>
+        <p class="muted" id="g-sub">滚轮或双指缩放，拖空白处平移，拖名字挪开，点一个名字看她记得什么，鼠标停在线上看这条关系从什么时候起。同一圈的人和物包在一块颜色里；虚线是已经过去的关系，线上流动的光点是现在还成立的，发光的是这一周常提到的，带水波和「新」的是今天才认识的；金色的是她这十分钟里刚想起的，想起的那一刻会有一道光从中间飞过去。</p>
+      </div>
+      <div class="g-tools">
+        <input id="g-find" type="search" maxlength="20" placeholder="找一个名字" aria-label="在图谱里找一个名字" autocomplete="off">
+        <div class="seg" id="g-mode" role="group" aria-label="颜色按什么分">
+          <button type="button" data-mode="group" aria-pressed="true">按圈子</button>
+          <button type="button" data-mode="mood" aria-pressed="false">按心情</button>
+          <button type="button" data-mode="type" aria-pressed="false">按类型</button>
+        </div>
+        <div class="seg" id="g-local" role="group" aria-label="看多大范围">
+          <button type="button" data-d="0" aria-pressed="true">全部</button>
+          <button type="button" data-d="1" aria-pressed="false" title="选中一个名字后，只看跟它直接连着的">周边 1 层</button>
+          <button type="button" data-d="2" aria-pressed="false" title="再往外一层">2 层</button>
+        </div>
+        <div class="seg" id="g-min" role="group" aria-label="只看提到过几次以上的">
+          <button type="button" data-n="1" aria-pressed="true">都看</button>
+          <button type="button" data-n="2" aria-pressed="false" title="只看至少两件事里提到的">提过 2 次+</button>
+          <button type="button" data-n="5" aria-pressed="false" title="只看常提到的">5 次+</button>
+        </div>
+        <label class="chk"><input type="checkbox" id="g-past" checked> 以前的关系</label>
+        <div class="seg zoom" role="group" aria-label="缩放">
+          <button type="button" id="g-out" aria-label="缩小">−</button>
+          <button type="button" id="g-fit">全部</button>
+          <button type="button" id="g-in" aria-label="放大">＋</button>
+        </div>
+      </div>
+      <div class="graph-body">
+        <div class="graph-stage">
+          <canvas id="graph" tabindex="0" aria-label="记忆图谱。可以用加减号缩放、方向键平移、0 回到全部"></canvas>
+          <div id="g-legend" class="g-legend" aria-label="颜色说明"></div>
+          <p id="g-empty" class="g-empty" hidden>还没有人和物。多聊几句，或者用 /记忆 记 一条带名字的事。</p>
+        </div>
+        <aside id="detail" class="detail" aria-live="polite">
+          <p class="muted">点一个名字，看她记得的跟它有关的事。</p>
+        </aside>
+      </div>
+      <div class="g-time">
+        <button type="button" id="g-play" aria-pressed="false">▶ 回放</button>
+        <div class="g-track">
+          <canvas id="g-spark" aria-hidden="true"></canvas>
+          <input id="g-slider" type="range" min="0" max="1000" value="1000" aria-label="看哪一天的图谱">
+        </div>
+        <span id="g-date" class="num">现在</span>
+      </div>
+      <p class="muted small" id="g-count"></p>
+    </section>
+
+    <section class="lower">
+      <div class="days">
+        <h2 id="cal-title">这两周的心情</h2>
+        <div id="cal" class="cal"></div>
+        <svg id="curve" class="curve" viewBox="0 0 600 90" preserveAspectRatio="none" aria-label="这 24 小时的心情起伏"></svg>
+        <p class="muted small" id="curve-cap"></p>
+      </div>
+      <div class="mem">
+        <h2 id="mem-title">最近记下的</h2>
+        <ul id="recent" class="recent"></ul>
+        <div id="promises" class="promises"></div>
+        <div id="reflect" class="reflect"></div>
+      </div>
+    </section>
+
+    <section class="her" aria-labelledby="her-title">
+      <div class="sec-head">
+        <h2 id="her-title">她的设定和日子</h2>
+        <p class="muted">这里改的跟聊天指令改的是同一份：/画像 /自述 /设定 /纪念日 /约定 /日程。</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="她的设定和日子">
+        <button type="button" role="tab" data-tab="about" aria-selected="true">关于他</button>
+        <button type="button" role="tab" data-tab="self" aria-selected="false">她说过的</button>
+        <button type="button" role="tab" data-tab="lore" aria-selected="false">设定书</button>
+        <button type="button" role="tab" data-tab="days" aria-selected="false">纪念日</button>
+        <button type="button" role="tab" data-tab="promise" aria-selected="false">约定</button>
+        <button type="button" role="tab" data-tab="life" aria-selected="false">她的一天</button>
+      </div>
+      <div id="her-body" class="her-body" role="tabpanel" aria-live="polite"></div>
+      <p id="her-msg" class="muted small" role="status"></p>
+    </section>
+
+    <section class="probe" aria-labelledby="probe-title">
+      <div class="sec-head">
+        <h2 id="probe-title">试一句话</h2>
+        <p class="muted">输入他可能会说的话，看她这一轮会想起什么、为什么。只是看看，不会记下或加固任何东西。</p>
+      </div>
+      <form id="probe-form" class="probe-form">
+        <input id="probe-q" type="text" maxlength="120" placeholder="比如：它最近还好吗" aria-label="他说的话" autocomplete="off">
+        <input id="probe-ctx" type="text" maxlength="200" placeholder="前一句（可不填）：小橘前几天不舒服" aria-label="前一句" autocomplete="off">
+        <button type="submit">看看</button>
+      </form>
+      <div id="probe-out" class="probe-out" aria-live="polite"></div>
+    </section>
+
+    <section class="lib" aria-labelledby="lib-title">
+      <div class="sec-head">
+        <h2 id="lib-title">记忆库</h2>
+        <p class="muted" id="lib-sub">能改说法、删、藏起来、锁、置顶。改过的旧说法留在修改记录里，删的进回收站。</p>
+      </div>
+      <form id="lib-form" class="lib-form">
+        <input id="lib-q" type="search" maxlength="60" placeholder="搜记忆（留空看全部）" aria-label="搜记忆" autocomplete="off">
+        <button type="submit">搜</button>
+        <button type="button" id="lib-trash" aria-pressed="false">回收站</button>
+      </form>
+      <ul id="lib-list" class="lib-list"></ul>
+      <div id="lib-pager" class="lib-pager"></div>
+      <p id="lib-msg" class="muted small" role="status"></p>
+    </section>
+
+    <footer id="foot" class="foot"></footer>
+    <section id="diag" class="diag" hidden aria-live="polite"></section>
+  </main>
+
+  <script src="./graph.js"></script>
+  <script src="./brain.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
