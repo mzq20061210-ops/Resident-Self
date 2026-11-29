@@ -1,4 +1,57 @@
 # 更新日志
+## v5.17.2.11 · 面板「基础档」角标藏不住（用户报的）
+
+在 v5.17.2.10 上改的。
+
+**现象**：`feature_level=完整` 时，面板脑图的「基础档」金色角标照样显示。
+
+**根因不是 JS，是 CSS**：
+- `views/panel/style.css:375` 的 `.bpill { display: inline-flex; ... }`
+- `index.html:43` 的 `<span class="bpill mode" id="b-mode" hidden>`
+- `app.js:1146` 的 `mp.hidden = d.mode !== "基础"` 逻辑本身是对的
+
+`hidden` 属性在浏览器默认样式里只是 `display: none`，优先级最低；
+类选择器 `.bpill` 的 `display: inline-flex` 直接盖过它，所以 `hidden=true` 也照样显示。
+
+**修法**：CSS 补一条
+
+```css
+.bpill[hidden] { display: none; }
+```
+
+`[hidden]` 让特异性变成 (0,2,0)，高于 `.bpill` 的 (0,1,0)，盖得住。
+和文件里已有的 `.g-empty[hidden]`、`.bbody[hidden]` 是同一个写法，只是这处漏了。
+
+**同类排查过**：`#b-tip`(.btip)、`#diag`(.diag)、`#brain-sec`(.brain)、`#b-empty`(.bhint)
+都没有 display 覆盖，`hidden` 正常生效；`#b-tab-*`(.bbody) 和 `#g-empty`(.g-empty) 本来就有
+`[hidden]` 规则。所以只有 `.bpill` 这一处。
+
+**不用改 JS**：`app.js:1146` 的赋值没问题，之后也不用再为它加 `style.display` 的特殊处理。
+
+## v5.17.2.10 · 看日志找出来的四个问题
+
+在 v5.17.2.9 上改的。看 11-22 到 11-28 的运行日志，挑出这四条。
+
+**后台模型失败没有退避（真问题）**
+- `_bg_fail_streak` 一直在累加，但从来没人读它——429 / 超时的时候每轮都照样重试。11-27 14:22–15:05 那一段，`zhipu/glm-4.5-air` 和 `agnesai/agnes-3.0-flash` 连着失败了 20 多次，额度白烧、CPU 白占。
+- 改成：连续失败 3 次就歇 10 分钟（`_bg_off_until`），成功清零。歇着的时候不调模型，额度也退回去。
+
+**向量 404 走不到正确提示**
+- 代码里本来有「HTTP 401/403/404 地址上没有向量服务」的详细提示（会说出是哪个 URL、怎么改配置），但判断用的是 `getattr(exc, "code", None)`——urllib 的 HTTPError 常被包一层，这个属性拿不到，于是 404 掉进下面那句含糊的「向量失败，5 分钟内退化」。
+- 改成：拿不到 code 时从异常消息里再认一次 `401|403|404`。11-27 14:48 那条就是这个情况。
+
+**两处同步 IO 在 async 里**
+- `/角色卡 导入` 的目录扫描（`cards.mkdir` + `iterdir`）、`/人格测试` 写 json（`fp.write_text`），都在事件循环里直接做。低频指令，但手机上同步 IO 会卡住整个 bot。
+- 都挪进 `asyncio.to_thread`。
+
+**「压缩失败，N 字未注入」这句文案是误导**
+- 超预算的正文本来就不进注入（设计如此），压缩只影响存档。写成「未注入」看着像丢了内容，排查时会白紧张。
+- 改成「压缩失败：N 字没能存档（不影响注入，正文照常）」。
+
+**顺手删的**：`_chat_sync` 里连着两个一模一样的 `if mode != "plugin":`，第二个是死代码。
+
+**测试**：改完 `tests/` 全部 155 个用例仍全过（用自写的 runner 跑的，本机没装 pytest）。
+
 
 ## v5.17.2.9 · 生日/纪念日改成真正常驻，不再定期重查
 

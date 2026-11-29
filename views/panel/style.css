@@ -377,6 +377,9 @@ button.mini.danger { color: var(--page-rose); }
 .bpill.ok i { background: var(--b-ok); box-shadow: 0 0 8px var(--b-ok); }
 .bpill.down { color: var(--b-warn); border-color: rgba(255, 178, 92, .45); } .bpill.down i { background: var(--b-warn); }
 .bpill.mode { color: var(--b-gold); border-color: rgba(255, 229, 122, .5); }
+/* hidden 属性在 UA 样式里是 display:none，但类选择器 .bpill 的 display:inline-flex 优先级更高，
+   所以 JS 里 mp.hidden = true 藏不住（「基础档」角标在完整档时照样显示）。补这一条。 */
+.bpill[hidden] { display: none; }
 .blegend { position: absolute; left: 16px; top: 172px; bottom: 62px; width: 190px; display: flex; flex-direction: column; gap: 2px; overflow-y: auto; z-index: 2; scrollbar-width: none; }
 .blegend::-webkit-scrollbar { display: none; }
 .blegend button { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid transparent; border-radius: 8px; background: transparent; color: var(--b-ink); font: 13px var(--page-font); text-align: left; cursor: pointer; flex: none; }

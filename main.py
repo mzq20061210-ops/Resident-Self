@@ -319,6 +319,7 @@ class SelfBlockPlugin(Star):
         self._astr_emb_seen = False
         self._plugin_emb_dead_until = 0.0
         self._bg_fail_streak = 0
+        self._bg_off_until = 0.0    # 后台模型连着失败几次就歇一会儿，别在外头限流时死磕
         # v5.17.2 记忆加深：原话按段存（只查不注入）、整理时顺带写一句段摘要、事实挂回出自哪一段；
         # 淡到 freeze_below 以下的平时不自动想起，他直接提到 / 问旧事 / 翻记忆时照样找得到，找到就回到「有点模糊」
         self.archive_enabled = bool(self.config.get("archive_enabled", True))
@@ -2292,6 +2293,10 @@ class SelfBlockPlugin(Star):
         mode = self._bg_mode()       # 选了 AstrBot 的模型却找不到时是 ""：不调，不换成别的
         pur_ = getattr(self._purpose_tl, "p", "") or "other"
         if mode == "astrbot":
+            # 连着失败（429/超时）就歇一阵：外头限流时每轮都试只是白花额度和 CPU
+            if time.time() < getattr(self, "_bg_off_until", 0.0):
+                self._llm_refund(pur_)
+                return ""
             try:
                 out = self._astr_chat.chat_sync(system, user, timeout)
             except Exception as exc:
@@ -2299,16 +2304,19 @@ class SelfBlockPlugin(Star):
                 logger.warning("[self_block] 后台模型（AstrBot：%s）失败：%s", self._astr_chat.resolved_id or self._bg_pid,
                                (type(exc).__name__ + ("：" + str(exc)[:200] if str(exc) else "")))
                 self._bg_fail_streak = getattr(self, "_bg_fail_streak", 0) + 1
+                if self._bg_fail_streak >= 3:
+                    self._bg_off_until = time.time() + 600     # 歇 10 分钟
+                    logger.warning("[self_block] 后台模型连着失败 %d 次，先歇 10 分钟再试",
+                                   self._bg_fail_streak)
                 return ""
             if out is None:
                 self._llm_refund(pur_)       # 根本没发出去（还没拿到事件循环 / 找不到模型）：不算今天的额度
                 return ""
             self._bg_fail_streak = 0
+            self._bg_off_until = 0.0
             return out
         if mode != "plugin":
             self._llm_refund(pur_)
-            return ""
-        if mode != "plugin":
             return ""
         return common.chat(self._chat_url(), self._load_api_key(),
                         str(self.config.get("extract_provider") or self.model),
@@ -2373,6 +2381,13 @@ class SelfBlockPlugin(Star):
                 self._emb_plugin_n["fail"] += 1
                 self._emb_plugin_n["err"] = msg[:160]
                 code = getattr(exc, "code", None)
+                if code is None:
+                    # urllib 的 HTTPError 常被包一层，属性拿不到码；从消息里再认一次，
+                    # 不然 404 会掉进下面那句含糊的「向量失败」，看不到是哪个地址、怎么修
+                    m_code = re.search(r"\b(401|403|404)\b", msg)
+                    if m_code:
+                        code = int(m_code.group(1))
+                        exc.code = code
                 if code in (401, 403, 404):
                     # v5.17.2.2 地址上没有向量服务（404）/ key 不对（401、403）：重试也没用，6 小时内不再打这个接口
                     self._plugin_emb_dead_until = time.time() + 6 * 3600
@@ -2443,7 +2458,9 @@ class SelfBlockPlugin(Star):
             logger.info("[self_block] 压缩 %d 字 → %d 字（存档）", len(text), len(out))
         else:
             self._summary_state[h] = "fail"
-            logger.warning("[self_block] 压缩失败，%d 字未注入", len(text))
+            # 超预算的正文本来就不进注入（设计如此），压缩只影响存档。
+            # 原来写成「未注入」，看着像丢了内容，排查时会白紧张。
+            logger.warning("[self_block] 压缩失败：%d 字没能存档（不影响注入，正文照常）", len(text))
 
     def _save_journal(self) -> None:
         """问题记录存进库里，重启之后 /自检 还看得到重启前出过什么事。"""

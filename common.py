@@ -176,7 +176,7 @@ def report_exc(what: str, exc: BaseException) -> None:
 
 PLUGIN_NAME = "astrbot_plugin_self_block"
 DISPLAY_NAME = "常驻自我块"
-VERSION = "v5.17.2.9"
+VERSION = "v5.17.2.11"
 
 CADENCE_FULL_EVERY = 5          # 每 5 次注入一次完整版
 MAX_FILE_BYTES = 256 * 1024     # 单文件读取上限

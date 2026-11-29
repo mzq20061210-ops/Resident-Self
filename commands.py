@@ -2588,9 +2588,13 @@ async def card_cmd(self, event):
     name = " ".join(bits[:-1] if over else bits)
     cards = self._data_dir / "cards"
     if not name:
-        try:
+        def _scan_cards():
             cards.mkdir(parents=True, exist_ok=True)
-            have = sorted(p.name for p in cards.iterdir() if p.suffix.lower() in (".png", ".json"))[:10]
+            return sorted(p.name for p in cards.iterdir()
+                          if p.suffix.lower() in (".png", ".json"))[:10]
+        try:
+            # 目录扫描是同步 IO，别在事件循环里做
+            have = await asyncio.to_thread(_scan_cards)
         except OSError:
             have = []
         yield event.plain_result(
@@ -3090,8 +3094,9 @@ async def persona_test_cmd(self, event):
         msg += "\n⚠ " + stopped
     try:
         fp = Path(self._data_dir) / f"persona_test_{time.strftime('%Y%m%d_%H%M%S')}.json"   # 同一分钟测两次别互相盖掉
-        fp.write_text(json.dumps({labels[g]: rows[g] for g in gs} | {"address": addr, "judge": judge},
-                                 ensure_ascii=False, indent=1), encoding="utf-8")
+        payload = json.dumps({labels[g]: rows[g] for g in gs} | {"address": addr, "judge": judge},
+                             ensure_ascii=False, indent=1)
+        await asyncio.to_thread(fp.write_text, payload, "utf-8")
         msg += f"\n每一轮的原话存在 {fp.name}（数据目录里），可以自己翻着看"
     except OSError:
         pass
